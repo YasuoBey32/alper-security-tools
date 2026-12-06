@@ -30,13 +30,15 @@
 
 | # | Araç | Ne yapar |
 |---|------|----------|
-| 1 | **AlperScan** | Çok-thread'li TCP port tarayıcı + servis & banner tanıma |
-| 2 | **AlperSniff** | Scapy tabanlı paket koklayıcı & canlı trafik analizi |
-| 3 | **AlperOSINT** | Alan adı açık-kaynak istihbaratı (DNS, subdomain, HTTP, SSL) |
-| 4 | **AlperHash** | Hash üret / algoritma tanı / sözlük ile kır (eğitim) |
-| 5 | **AlperARP** | Yerel ağdaki canlı cihazları bulan ARP tarayıcı |
-| 6 | **AlperDNS** | DNS kayıt sorgulama (A, MX, TXT, NS) + ters DNS |
-| 7 | **AlperSweep** | ICMP/ping tabanlı ağ tarama (host discovery) |
+| 1 | **AlperScan** | Çok-thread'li TCP port tarayıcı + servis & banner tanıma, `--top`, `--save` |
+| 2 | **AlperSniff** | Scapy tabanlı paket koklayıcı + protokol & "en çok konuşan" özeti |
+| 3 | **AlperOSINT** | Alan adı istihbaratı (DNS, 30+ subdomain, WHOIS, HTTP, SSL), `--save` |
+| 4 | **AlperHash** | Hash üret / algoritma tanı / sözlük ile kır + ilerleme & hız (eğitim) |
+| 5 | **AlperARP** | Yerel ağdaki canlı cihazları bulan ARP tarayıcı + üretici (OUI) tahmini |
+| 6 | **AlperDNS** | DNS kayıt sorgulama (A, MX, TXT, NS, SOA, CAA... `-t ALL`) + ters DNS |
+| 7 | **AlperSweep** | ICMP/ping ağ tarama + opsiyonel isim çözme (`-r`) |
+
+> 🆕 **v2.0** — Tüm araçlar artık ortak `alperlib.py` üzerinden **renkli hacker arayüzü**, harf harf akan açılış ve **rapor kaydetme** (`--save json|txt` → `raporlar/`) özelliklerini paylaşıyor. Launcher'a canlı **durum çubuğu** ve **[R] Raporlar** menüsü eklendi.
 
 ## 🎛️ Tek Çatı: ALPER FRAMEWORK
 
@@ -121,16 +123,21 @@ termux-wallpaper -f assets/wallpaper.png
 ## 🚀 Kullanım
 
 ```bash
-python3 alperscan.py 127.0.0.1 -p 1-1024
+python3 alperscan.py 127.0.0.1 -p 1-1024 --save json
+python3 alperscan.py 10.0.0.5 --top              # en yaygın 20 port
 sudo python3 alpersniff.py -i wlan0 -c 100
-python3 alperosint.py example.com
+python3 alperosint.py example.com --save json    # DNS + WHOIS + SSL rapor
 python3 alperhash.py id 5f4dcc3b5aa765d61d8327deb882cf99
-sudo python3 alperarp.py 192.168.1.0/24
-python3 alperdns.py example.com -t MX,TXT,NS
-python3 alpersweep.py 192.168.1.0/24
+python3 alperhash.py crack -a md5 <hash> -w wordlist.txt
+sudo python3 alperarp.py 192.168.1.0/24 --save txt
+python3 alperdns.py example.com -t ALL --save json
+python3 alpersweep.py 192.168.1.0/24 -r          # isim çözmeli
 ```
 
 Her aracın detayı için: `python3 <araç>.py -h`
+
+> 💾 **Rapor:** `--save json` veya `--save txt` eklersen sonuç `raporlar/` klasörüne kaydedilir. Launcher'da **[R]** ile hepsini listeleyebilirsin.
+> 🎨 **Renksiz çıktı** istersen: `NO_COLOR=1`. Animasyonları atlamak için: `ALPER_FAST=1`.
 
 ## 📜 Lisans
 
