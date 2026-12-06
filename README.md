@@ -88,9 +88,9 @@ cd alper-security-tools
 
 ### 4. Python kütüphaneleri
 ```bash
-pip install --upgrade pip
 pip install scapy dnspython
 ```
+> ⚠️ Termux'ta **`pip install --upgrade pip` YAPMA** — "Installing pip is forbidden" hatası verir ve python-pip paketini bozabilir. pip'i güncellemen gerekirse: `pkg install python-pip`.
 
 ### 5. Tek komutla kurulum (tema + wallpaper dahil)
 ```bash
