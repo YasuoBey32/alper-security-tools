@@ -29,9 +29,8 @@ class C:
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 
-# ---- giris bilgileri (istege gore degistir) ----
-USERNAME = "admin"
-PASSWORD = "16"
+# NOT: Giris ekrani (kullanici adi/sifre) alper.py'den kaldirildi.
+# Hacker giris ekrani artik Termux acilisinda: termux-login.sh
 
 BANNER = C.G + r"""
    █████╗ ██╗     ██████╗ ███████╗██████╗
@@ -129,39 +128,6 @@ def boot_sequence():
         time.sleep(0.02)
     print("\n")
     time.sleep(0.3)
-
-
-def getpass_simple(prompt):
-    """Mumkunse gizli, degilse normal parola girisi."""
-    try:
-        import getpass
-        return getpass.getpass(prompt)
-    except Exception:
-        return input(prompt)
-
-
-def login_gate():
-    boot_sequence()
-    clear()
-    print(BANNER)
-    print(C.R + "  ┌───────────────────────────────────────┐")
-    print("  │   G U V E N L I   G I R I S   G E R E K │")
-    print("  └───────────────────────────────────────┘" + C.X + "\n")
-    attempts = 3
-    while attempts > 0:
-        user = input(C.B + "  kullanici adi > " + C.X).strip()
-        pwd = getpass_simple(C.B + "  sifre         > " + C.X).strip()
-        if user == USERNAME and pwd == PASSWORD:
-            print()
-            typeline("  [+] ERISIM ONAYLANDI  ::  ACCESS GRANTED", C.G, 0.02)
-            time.sleep(0.6)
-            return True
-        attempts -= 1
-        print(C.R + f"\n  [!] ERISIM REDDEDILDI. Kalan hak: {attempts}\n" + C.X)
-        time.sleep(0.5)
-    print(C.R + "\n  [X] SISTEM KILITLENDI. Cikiliyor...\n" + C.X)
-    stop_music()
-    return False
 
 
 # ------------------------------------------------------------------ ceviriler
@@ -290,8 +256,9 @@ def list_reports(lang):
 
 
 def main():
-    if not login_gate():
-        sys.exit(0)
+    # Giris ekrani alper.py'den kaldirildi; sifre/giris artik Termux acilisinda
+    # (termux-login.sh) sorulur. Launcher dogrudan kisa acilis + menuye gecer.
+    boot_sequence()
     lang = "tr"
     while True:
         draw_menu(lang)
