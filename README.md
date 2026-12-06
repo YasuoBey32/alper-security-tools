@@ -58,15 +58,34 @@ cd alper-security-tools
 pip install scapy dnspython   # bazı araçlar için
 ```
 
-## 🎨 Hacker Teması + Açılış
+## 🔐 Termux Açılış Hacker Giriş Ekranı (`termux-login.sh`)
 
-`python3 alper.py` çalıştırınca:
+Termux'u **her açtığında**:
 1. **Matrix yağmuru** + "sisteme erişiliyor" açılış animasyonu akar.
-2. `assets/intro.mp3` **hacker müziği** arka planda çalar (oynatıcı varsa).
-3. **Giriş ekranı** gelir — kullanıcı `admin`, şifre `16`.
-4. Onaylanınca `ACCESS GRANTED` yazar ve cephanelik menüsü açılır.
+2. `assets/intro.mp3` **hacker müziği** arka planda çalar (`mpv`/`termux-media-player` varsa).
+3. **Kullanıcı adı & şifre** sorar — varsayılan: `alper` / `16`.
+4. Onaylanınca `ACCESS GRANTED` + ASCII banner çıkar ve hazır komutlar listelenir.
 
-> ⚠️ Giriş ekranı tamamen **kozmetik/temasaldır** — gerçek bir güvenlik katmanı değildir, sadece "illegal sisteme giriyorum" havası içindir.
+Kurulum (setup script bunu otomatik yapar) ya da elle:
+```bash
+echo 'source ~/alper-security-tools/termux-login.sh' >> ~/.bashrc
+```
+
+Kullanıcı adı / şifreyi değiştirmek için `termux-login.sh` içindeki `ALPER_USER` ve `ALPER_PASS` satırlarını düzenle.
+
+> ⚠️ Bu giriş ekranı **kozmetik** bir kilittir — gerçek bir güvenlik katmanı değildir (teknik bilen biri `.bashrc`'yi atlayabilir). Sadece tema/hava içindir.
+
+### 🧩 Kolaylaştırılmış kısayollar (giriş sonrası)
+| Komut | Ne yapar |
+|-------|----------|
+| `alper` | Cephanelik menüsünü açar (7 araç) |
+| `tara <ip>` | Hızlı port taraması (`--top`) |
+| `osint <alan>` | Alan adı istihbaratı (DNS/WHOIS/SSL) |
+| `yardim` | Tüm kısayolları gösterir |
+
+## 🎨 Launcher (`alper.py`)
+
+`python3 alper.py` → **şifre sormadan** direkt kısa açılış + cephanelik menüsü (giriş artık Termux açılışında). Canlı durum çubuğu, `[R]` rapor menüsü, `[L]` TR/EN.
 
 Yeşil/siyah Termux teması `assets/colors.properties` içinde; wallpaper `assets/wallpaper.png`.
 
@@ -98,13 +117,11 @@ pip install scapy dnspython
 ```bash
 bash setup-termux.sh
 ```
-Bu script paketleri kurar, yeşil temayı uygular ve (Termux:API varsa) wallpaper'ı ayarlar.
+Bu script paketleri kurar, yeşil temayı uygular, (Termux:API varsa) wallpaper'ı ayarlar ve **açılış hacker giriş ekranını `.bashrc`'ye bağlar**.
 
-### 6. Çalıştır
-```bash
-python3 alper.py
-```
-Giriş: kullanıcı **admin** · şifre **16**
+### 6. Termux'u kapat & tekrar aç
+Artık Termux her açıldığında **matrix açılışı + hacker müziği + giriş ekranı** gelir.
+Giriş: kullanıcı **alper** · şifre **16** → sonra `alper` yazıp menüyü aç.
 
 ### 7. (Elle) tema ve wallpaper
 ```bash
