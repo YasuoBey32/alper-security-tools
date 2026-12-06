@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-AlperSweep - ICMP/ping tabanli ag tarama (host discovery).
-Yerel aginda hangi cihazlar ayakta goren hizli bir araç.
+AlperSweep - ICMP/ping tabanli ag tarama (host discovery, hacker arayuzlu).
+Yerel aginda hangi cihazlarin ayakta oldugunu goren hizli bir arac.
 
 Kullanim:
     python3 alpersweep.py 192.168.1.0/24
-    python3 alpersweep.py 10.0.0.1-10.0.0.50
+    python3 alpersweep.py 10.0.0.1-10.0.0.50 --save txt
 """
 
 import argparse
@@ -14,19 +14,20 @@ import platform
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
+from alperlib import C, boot, err, hacker_banner, info, ok, save_report
+
 BANNER = r"""
  _   _                 ___
 /_\ | |_ __  ___ _ _  / __|_ __ _____ ___ _ __
 / _ \| | '_ \/ -_) '_|\__ \ V  V / -_) -_) '_ \
 /_/ \_\_| .__/\___|_| |___/\_/\_/\___\___| .__/   AlperSweep
-        |_|   ICMP ag tarama              |_|
+        |_|                               |_|
 """
 
 IS_WIN = platform.system().lower() == "windows"
 
 
 def expand(target):
-    """CIDR, araliksal (a-b) ya da tek IP'yi listeye cevirir."""
     if "/" in target:
         return [str(ip) for ip in ipaddress.ip_network(target, strict=False).hosts()]
     if "-" in target:
@@ -37,9 +38,17 @@ def expand(target):
     return [target]
 
 
+def resolve_name(ip):
+    try:
+        import socket
+        return socket.gethostbyaddr(ip)[0]
+    except Exception:
+        return ""
+
+
 def ping(ip):
     flag = "-n" if IS_WIN else "-c"
-    cmd = ["ping", flag, "1", "-w", "1" if IS_WIN else "1", ip]
+    cmd = ["ping", flag, "1", "-w", "1", ip]
     try:
         r = subprocess.run(cmd, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, timeout=3)
@@ -52,19 +61,36 @@ def main():
     ap = argparse.ArgumentParser(description="AlperSweep")
     ap.add_argument("target", help="CIDR, aralik veya tek IP")
     ap.add_argument("-t", "--threads", type=int, default=100)
+    ap.add_argument("-r", "--resolve", action="store_true", help="Canli hostlarin adini coz")
+    ap.add_argument("--save", choices=["json", "txt"], help="Sonucu kaydet")
     args = ap.parse_args()
 
-    print(BANNER)
-    hosts = expand(args.target)
-    print(f"[*] {len(hosts)} adres taraniyor...\n")
+    hacker_banner(BANNER, "ICMP ping ile host kesfi")
+    boot("AlperSweep")
+
+    try:
+        hosts = expand(args.target)
+    except ValueError as e:
+        err(f"Gecersiz hedef: {e}")
+        return
+    info(f"{C.BOLD}{len(hosts)}{C.RESET} adres taraniyor...\n")
     alive = []
     with ThreadPoolExecutor(max_workers=args.threads) as ex:
         for res in ex.map(ping, hosts):
             if res:
+                name = f"  {C.GRAY}({resolve_name(res)}){C.RESET}" if args.resolve else ""
+                ok(f"{C.GREEN}{res}{C.RESET} ayakta{name}")
                 alive.append(res)
-                print(f"[+] {res} ayakta")
-    print(f"\n[*] {len(alive)} canli host bulundu.")
+    print()
+    info(f"{C.BOLD}{len(alive)}{C.RESET} canli host bulundu.")
+
+    if args.save and alive:
+        save_report("alpersweep", args.target, {"canli_hostlar": alive}, args.save)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print()
+        err("Kullanici iptal etti.")
