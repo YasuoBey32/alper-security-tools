@@ -64,7 +64,9 @@ Termux'u **her açtığında**:
 1. **Matrix yağmuru** + "sisteme erişiliyor" açılış animasyonu akar.
 2. `assets/intro.mp3` **hacker müziği** arka planda çalar (`mpv`/`termux-media-player` varsa).
 3. **Kullanıcı adı & şifre** sorar — varsayılan: `alper` / `16`.
-4. Onaylanınca `ACCESS GRANTED` + ASCII banner çıkar ve hazır komutlar listelenir.
+4. Onaylanınca büyük **kurukafa + ALPER ASCII banner**, **neofetch tarzı sistem bilgisi** (`sistem`) ve özel hacker prompt'u (`H4CK3R[ALPER]:~ #`) gelir.
+
+Banner'ı tekrar görmek için: `banner` · Sistem bilgisi: `sistem`
 
 Kurulum (setup script bunu otomatik yapar) ya da elle:
 ```bash
