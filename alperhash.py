@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 AlperHash - Hash uretme, tanima ve sozluk-tabanli kirma araci (egitim amacli).
-Kendi test hash'lerinde kullan. Baskasinin parolasini kirmak suçtur.
+Kendi test hash'lerinde kullan. Baskasinin parolasini kirmak suctur.
 
 Kullanim:
     python3 alperhash.py make -a sha256 "parola"
@@ -11,48 +11,72 @@ Kullanim:
 
 import argparse
 import hashlib
+import time
+
+from alperlib import C, boot, err, hacker_banner, info, ok, warn
 
 BANNER = r"""
  _   _                _  _         _
 /_\ | |_ __  ___ _ _ | || |__ _ __| |_
 / _ \| | '_ \/ -_) '_|| __ / _` (_-< ' \
 /_/ \_\_| .__/\___|_| |_||_\__,_/__/_||_|  AlperHash
-        |_|   hash uret / tani / kir
+        |_|
 """
 
 # hash uzunlugu -> olasi algoritmalar
-LENGTHS = {32: ["md5"], 40: ["sha1"], 64: ["sha256"], 128: ["sha512"]}
+LENGTHS = {32: ["md5", "md4"], 40: ["sha1"], 56: ["sha224"],
+           64: ["sha256", "sha3_256"], 96: ["sha384"],
+           128: ["sha512", "sha3_512"]}
 
 
 def make(algo, text):
-    h = hashlib.new(algo)
+    try:
+        h = hashlib.new(algo)
+    except ValueError:
+        err(f"Bilinmeyen algoritma: {algo}")
+        return
     h.update(text.encode())
-    print(f"{algo}: {h.hexdigest()}")
+    print(f"{C.CYAN}{algo}{C.RESET}: {C.GREEN}{h.hexdigest()}{C.RESET}")
 
 
 def identify(h):
-    print(f"[*] Uzunluk: {len(h)} karakter")
+    h = h.strip()
+    info(f"Uzunluk: {len(h)} karakter")
+    if not all(c in "0123456789abcdefABCDEF" for c in h):
+        warn("Hex olmayan karakterler var; base64 ya da farkli bir kodlama olabilir.")
     guesses = LENGTHS.get(len(h), [])
     if guesses:
-        print(f"[+] Olasi algoritma(lar): {', '.join(guesses)}")
+        ok(f"Olasi algoritma(lar): {C.GREEN}{', '.join(guesses)}{C.RESET}")
     else:
-        print("[!] Bilinen bir uzunluga uymuyor.")
+        err("Bilinen bir uzunluga uymuyor.")
 
 
 def crack(algo, target, wordlist):
     target = target.lower()
     try:
+        algo_ok = hashlib.new(algo)  # noqa: F841 - gecerlilik kontrolu
+    except ValueError:
+        err(f"Bilinmeyen algoritma: {algo}")
+        return
+    start = time.time()
+    tried = 0
+    try:
         with open(wordlist, encoding="utf-8", errors="ignore") as f:
-            for i, word in enumerate(f, 1):
+            for word in f:
                 word = word.strip()
+                tried += 1
                 h = hashlib.new(algo)
                 h.update(word.encode())
                 if h.hexdigest() == target:
-                    print(f"[+] BULUNDU ({i}. deneme): {word}")
+                    took = time.time() - start
+                    ok(f"BULUNDU ({tried}. deneme, {took:.2f} sn): "
+                       f"{C.BOLD}{C.GREEN}{word}{C.RESET}")
                     return
-        print("[!] Sozlukte eslesme yok.")
+                if tried % 50000 == 0:
+                    info(f"{tried} deneme...")
+        err(f"Sozlukte eslesme yok ({tried} deneme).")
     except FileNotFoundError:
-        print(f"[!] Sozluk bulunamadi: {wordlist}")
+        err(f"Sozluk bulunamadi: {wordlist}")
 
 
 def main():
@@ -72,7 +96,8 @@ def main():
     c.add_argument("-w", "--wordlist", required=True)
 
     args = ap.parse_args()
-    print(BANNER)
+    hacker_banner(BANNER, "hash uret / tani / kir")
+    boot("AlperHash")
     if args.cmd == "make":
         make(args.algo, args.text)
     elif args.cmd == "id":
