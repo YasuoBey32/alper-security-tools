@@ -32,10 +32,14 @@ cp "$DIR/assets/colors.properties" "$HOME/.termux/colors.properties"
 termux-reload-settings 2>/dev/null
 
 echo -e "${GREEN}[5/6]${X} Wallpaper ayarlaniyor (Termux:API gerekir)..."
+# NOT: Termux:API UYGULAMASI yuklu degilse termux-wallpaper sonsuza kadar
+# bekleyip takilir. Bu yuzden 'timeout' ile sariyoruz; takilirsa gecer.
 if command -v termux-wallpaper >/dev/null 2>&1; then
-  termux-wallpaper -f "$DIR/assets/wallpaper.png" 2>/dev/null \
-    && echo -e "    ${GREEN}Wallpaper ayarlandi.${X}" \
-    || echo -e "    ${RED}Wallpaper ayarlanamadi (Termux:API uygulamasini kur).${X}"
+  if timeout 12 termux-wallpaper -f "$DIR/assets/wallpaper.png" >/dev/null 2>&1; then
+    echo -e "    ${GREEN}Wallpaper ayarlandi.${X}"
+  else
+    echo -e "    ${RED}Wallpaper atlandi ('Termux:API' UYGULAMASINI kur, sadece paket yetmez).${X}"
+  fi
 else
   echo -e "    ${RED}termux-wallpaper yok. 'Termux:API' uygulamasini Play/F-Droid'den kur.${X}"
 fi
