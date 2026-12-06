@@ -225,9 +225,19 @@ def run_tool(lang, script):
         print(C.R + f"  [!] {t['notfound']}: {script}" + C.X)
         input("  " + t["back"] + " ")
         return
-    args = input(C.B + f"  {t['prompt_args']}: " + C.X).strip()
-    print(C.D + f"\n  >>> {t['running']}: {script} {args}\n" + C.X)
-    cmd = [sys.executable, path] + (args.split() if args else ["-h"])
+    raw = input(C.B + f"  {t['prompt_args']}: " + C.X).strip()
+    # Kullanici yanlislikla komple kullanim satirini yapistirirsa temizle:
+    # script adini (*.py), 'usage:' ve [..] bracketli placeholder'lari at.
+    cleaned = []
+    for tok in raw.split():
+        if tok.endswith(".py") or tok.lower() == "usage:":
+            continue
+        if tok.startswith("[") or tok.endswith("]"):
+            continue
+        cleaned.append(tok)
+    args = cleaned
+    print(C.D + f"\n  >>> {t['running']}: {script} {' '.join(args)}\n" + C.X)
+    cmd = [sys.executable, path] + (args if args else ["-h"])
     try:
         subprocess.run(cmd)
     except KeyboardInterrupt:
