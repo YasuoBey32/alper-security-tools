@@ -56,6 +56,23 @@ cd alper-security-tools
 pip install scapy dnspython   # bazı araçlar için
 ```
 
+## 📱 Termux (Android) & Kali
+
+Hepsi saf Python, Kali ve Termux'ta çalışır.
+
+```bash
+pkg update && pkg install python root-repo
+pip install scapy dnspython
+python3 alper.py
+```
+
+| Araç | Kali | Termux |
+|------|:----:|:------:|
+| AlperScan / AlperOSINT / AlperHash / AlperDNS / AlperSweep | ✅ | ✅ |
+| AlperSniff / AlperARP (Scapy, ham soket) | ✅ | ⚠️ root gerekir (`tsu`/rootlu cihaz) |
+
+> Termux'ta Scapy araçları ham soket kullandığı için **root** ister. Rootsuz cihazda diğer 5 araç sorunsuz çalışır.
+
 ## 🚀 Kullanım
 
 ```bash
