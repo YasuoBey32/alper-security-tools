@@ -12,7 +12,8 @@ import argparse
 try:
     from scapy.all import ARP, Ether, srp
 except ImportError:
-    raise SystemExit("[!] Scapy gerekli:  pip install scapy")
+    raise SystemExit("[!] Scapy gerekli:  pip install scapy\n"
+                     "    Termux'ta:  pkg install root-repo && pip install scapy  (root gerekir)")
 
 BANNER = r"""
  _   _                  _   ___ ___
