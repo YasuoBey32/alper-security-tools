@@ -56,22 +56,67 @@ cd alper-security-tools
 pip install scapy dnspython   # bazı araçlar için
 ```
 
-## 📱 Termux (Android) & Kali
+## 🎨 Hacker Teması + Açılış
 
-Hepsi saf Python, Kali ve Termux'ta çalışır.
+`python3 alper.py` çalıştırınca:
+1. **Matrix yağmuru** + "sisteme erişiliyor" açılış animasyonu akar.
+2. `assets/intro.mp3` **hacker müziği** arka planda çalar (oynatıcı varsa).
+3. **Giriş ekranı** gelir — kullanıcı `admin`, şifre `16`.
+4. Onaylanınca `ACCESS GRANTED` yazar ve cephanelik menüsü açılır.
 
+> ⚠️ Giriş ekranı tamamen **kozmetik/temasaldır** — gerçek bir güvenlik katmanı değildir, sadece "illegal sisteme giriyorum" havası içindir.
+
+Yeşil/siyah Termux teması `assets/colors.properties` içinde; wallpaper `assets/wallpaper.png`.
+
+## 📱 Termux (Android) — Adım Adım Rehber
+
+### 1. Termux'u kur
+Play Store'dan değil, **F-Droid** veya **GitHub**'dan güncel Termux'u kur (Play Store sürümü eski).
+Wallpaper ve müzik için ayrıca **Termux:API** uygulamasını da kur.
+
+### 2. Temel paketler
 ```bash
-pkg update && pkg install python root-repo
+pkg update -y && pkg upgrade -y
+pkg install -y python git termux-api
+```
+
+### 3. Depoyu indir
+```bash
+git clone https://github.com/YasuoBey32/alper-security-tools.git
+cd alper-security-tools
+```
+
+### 4. Python kütüphaneleri
+```bash
+pip install --upgrade pip
 pip install scapy dnspython
+```
+
+### 5. Tek komutla kurulum (tema + wallpaper dahil)
+```bash
+bash setup-termux.sh
+```
+Bu script paketleri kurar, yeşil temayı uygular ve (Termux:API varsa) wallpaper'ı ayarlar.
+
+### 6. Çalıştır
+```bash
 python3 alper.py
+```
+Giriş: kullanıcı **admin** · şifre **16**
+
+### 7. (Elle) tema ve wallpaper
+```bash
+cp assets/colors.properties ~/.termux/colors.properties
+termux-reload-settings
+termux-wallpaper -f assets/wallpaper.png
 ```
 
 | Araç | Kali | Termux |
 |------|:----:|:------:|
 | AlperScan / AlperOSINT / AlperHash / AlperDNS / AlperSweep | ✅ | ✅ |
-| AlperSniff / AlperARP (Scapy, ham soket) | ✅ | ⚠️ root gerekir (`tsu`/rootlu cihaz) |
+| AlperSniff / AlperARP (Scapy, ham soket) | ✅ | ⚠️ root gerekir |
 
-> Termux'ta Scapy araçları ham soket kullandığı için **root** ister. Rootsuz cihazda diğer 5 araç sorunsuz çalışır.
+> Termux'ta Scapy araçları ham soket kullandığı için **root** ister. Rootsuz cihazda diğer 5 araç sorunsuz çalışır. Kali'de hepsi direkt çalışır.
 
 ## 🚀 Kullanım
 
