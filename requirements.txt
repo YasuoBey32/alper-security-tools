@@ -1,0 +1,4 @@
+# AlperSniff ve AlperARP icin (ham soket / paket):
+scapy>=2.5.0
+# AlperDNS gelismis kayitlar (-t MX,TXT,ALL) icin:
+dnspython>=2.4.0
