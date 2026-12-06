@@ -14,7 +14,8 @@ from collections import Counter
 try:
     from scapy.all import sniff, IP, TCP, UDP, ICMP, DNS, DNSQR
 except ImportError:
-    raise SystemExit("[!] Scapy gerekli:  pip install scapy")
+    raise SystemExit("[!] Scapy gerekli:  pip install scapy\n"
+                     "    Termux'ta:  pkg install root-repo && pip install scapy")
 
 BANNER = r"""
  _   _                 ___       _  __  __
