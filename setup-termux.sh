@@ -21,7 +21,8 @@ echo -e "${GREEN}[2/5]${X} Gerekli paketler kuruluyor..."
 pkg install -y python git termux-api
 
 echo -e "${GREEN}[3/5]${X} Python kutuphaneleri..."
-pip install --upgrade pip
+# NOT: Termux'ta 'pip install --upgrade pip' YASAKTIR (python-pip paketini bozar).
+# pip'i guncellemek istersen:  pkg install python-pip
 pip install scapy dnspython
 
 echo -e "${GREEN}[4/5]${X} Yesil hacker temasi uygulaniyor..."
