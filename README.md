@@ -38,6 +38,16 @@
 | 6 | **AlperDNS** | DNS kayıt sorgulama (A, MX, TXT, NS) + ters DNS |
 | 7 | **AlperSweep** | ICMP/ping tabanlı ağ tarama (host discovery) |
 
+## 🎛️ Tek Çatı: ALPER FRAMEWORK
+
+Tüm araçları menüden çalıştıran, **İngilizce / Türkçe** iki dilli, renkli hacker arayüzü:
+
+```bash
+python3 alper.py
+```
+
+`[L]` ile dili değiştir, numarayla aracı seç, argümanları gir — gerisi hazır.
+
 ## ⚡ Kurulum
 
 ```bash
