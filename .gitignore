@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+raporlar/
+*.json
+*.txt
+!requirements.txt
