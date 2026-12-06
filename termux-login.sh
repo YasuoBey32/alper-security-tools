@@ -89,6 +89,59 @@ boot_seq() {
     printf "] 100%%${X}\n\n"
 }
 
+# Giris sonrasi buyuk kapsonlu hacker/kurukafa banner'i (T-mux-Banner tarzi)
+alper_banner() {
+    printf "%b" "$G"
+    cat <<'EOF'
+
+              ______
+           .-"      "-.
+          /            \
+         |              |
+         |,  .-.  .-.  ,|
+         | )(_o/  \o_)( |
+         |/     /\     \|
+         (_     ^^     _)
+          \__|IIIIII|__/
+           | \IIIIII/ |
+           \          /
+            `--------`
+EOF
+    printf "%b" "$X"
+    printf "%b" "$B"
+    cat <<'EOF'
+   █████╗ ██╗     ██████╗ ███████╗██████╗
+  ██╔══██╗██║     ██╔══██╗██╔════╝██╔══██╗
+  ███████║██║     ██████╔╝█████╗  ██████╔╝
+  ██╔══██║██║     ██╔═══╝ ██╔══╝  ██╔══██╗
+  ██║  ██║███████╗██║     ███████╗██║  ██║
+  ╚═╝  ╚═╝╚══════╝╚═╝     ╚══════╝╚═╝  ╚═╝
+EOF
+    printf "%b        >> H4CK3R :: ALPER SECURITY <<%b\n\n" "$R" "$X"
+}
+
+# Neofetch tarzi sistem bilgisi
+sistem() {
+    local osv kern up sh pkgs model
+    osv="Android $(getprop ro.build.version.release 2>/dev/null)"
+    kern="$(uname -r 2>/dev/null)"
+    up="$(uptime -p 2>/dev/null | sed 's/up //')"
+    sh="$(basename "${SHELL:-bash}")"
+    model="$(getprop ro.product.model 2>/dev/null)"
+    pkgs="$(dpkg --get-selections 2>/dev/null | grep -c install)"
+    [ -z "$up" ] && up="?"
+    printf "  %b┌───────────────────────────────────────────┐%b\n" "$D" "$X"
+    printf "  %b│%b  %bH4CK3R%b@%balper%b  %b%s%b\n"  "$D" "$X" "$Y" "$X" "$G" "$X" "$D" "$model" "$X"
+    printf "  %b│%b  %bOS%b      : %s\n"      "$D" "$X" "$G" "$X" "$osv"
+    printf "  %b│%b  %bKernel%b  : %s\n"      "$D" "$X" "$G" "$X" "$kern"
+    printf "  %b│%b  %bUptime%b  : %s\n"      "$D" "$X" "$G" "$X" "$up"
+    printf "  %b│%b  %bShell%b   : %s\n"      "$D" "$X" "$G" "$X" "$sh"
+    printf "  %b│%b  %bPkgs%b    : %s\n"      "$D" "$X" "$G" "$X" "$pkgs"
+    printf "  %b└───────────────────────────────────────────┘%b\n" "$D" "$X"
+    printf "  %bKisayollar:%b %balper%b · %btara <ip>%b · %bosint <alan>%b · %byardim%b\n\n" \
+        "$BOLD" "$X" "$G" "$X" "$G" "$X" "$G" "$X" "$G" "$X"
+}
+
 login() {
     clear
     play_music
@@ -109,25 +162,8 @@ login() {
             sleep 0.5
             export ALPER_UNLOCKED=1
             clear
-            printf "%b" "$G"
-            cat <<'EOF'
-
-   █████╗ ██╗     ██████╗ ███████╗██████╗
-  ██╔══██╗██║     ██╔══██╗██╔════╝██╔══██╗
-  ███████║██║     ██████╔╝█████╗  ██████╔╝
-  ██╔══██║██║     ██╔═══╝ ██╔══╝  ██╔══██╗
-  ██║  ██║███████╗██║     ███████╗██║  ██║
-  ╚═╝  ╚═╝╚══════╝╚═╝     ╚══════╝╚═╝  ╚═╝
-EOF
-            printf "%b" "$X"
-            printf "%b  Hos geldin, %s. Sistem senin.%b\n" "$G" "$ALPER_USER" "$X"
-            printf "%b  ─────────────────────────────────────────────%b\n" "$D" "$X"
-            printf "%b  Hizli komutlar:%b\n" "$BOLD" "$X"
-            printf "   %balper%b    -> cephanelik menusunu ac\n" "$G" "$X"
-            printf "   %btara%b <ip>  -> hizli port taramasi (--top)\n" "$G" "$X"
-            printf "   %bosint%b <alan> -> alan adi istihbarati\n" "$G" "$X"
-            printf "   %byardim%b   -> tum kisayollari goster\n" "$G" "$X"
-            printf "%b  ─────────────────────────────────────────────%b\n\n" "$D" "$X"
+            alper_banner
+            sistem
             return 0
         fi
         try=$((try-1))
@@ -142,7 +178,11 @@ EOF
 
 login
 
+# ---- Ozel hacker prompt'u:  H4CK3R[ALPER]:~ #  ----
+export PS1="\[\033[93m\]H4CK3R\[\033[92m\][\[\033[96m\]ALPER\[\033[92m\]]\[\033[90m\]:\[\033[96m\]\w\[\033[91m\] #\[\033[0m\] "
+
 # ---- Kolaylastirilmis kisayollar (sourced oldugu icin oturumda kalir) ----
+banner() { alper_banner; sistem; }   # banner'i tekrar goster
 alper() { ( cd "$HERE_DIR" && python3 alper.py ); }
 tara()  { ( cd "$HERE_DIR" && python3 alperscan.py "${1:-127.0.0.1}" --top ); }
 osint() { ( cd "$HERE_DIR" && python3 alperosint.py "$@" ); }
