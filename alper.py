@@ -12,11 +12,14 @@ Araclari yalnizca KENDI sistemlerinde / yazili izinli hedeflerde kullan.
 """
 
 import os
+import platform
 import random
 import shutil
+import socket
 import subprocess
 import sys
 import time
+from datetime import datetime
 
 # ------------------------------------------------------------------ renkler
 class C:
@@ -175,7 +178,8 @@ T = {
             ("AlperDNS", "DNS kayit sorgulama", "alperdns.py"),
             ("AlperSweep", "ICMP ping ile host kesfi", "alpersweep.py"),
         ],
-        "lang": "Dil degistir (EN)", "quit": "Cikis",
+        "lang": "Dil degistir (EN)", "quit": "Cikis", "reports": "Raporlari listele",
+        "no_reports": "Henuz rapor yok (araci --save ile calistir).",
         "prompt_args": "Argumanlari gir (bos birak = yardim menusu)",
         "running": "Calistiriliyor", "back": "Devam etmek icin Enter'a bas",
         "bye": "Gorusuruz, aslanim. Yasal ve sorumlu kal.",
@@ -194,7 +198,8 @@ T = {
             ("AlperDNS", "DNS record lookup", "alperdns.py"),
             ("AlperSweep", "ICMP ping host discovery", "alpersweep.py"),
         ],
-        "lang": "Switch language (TR)", "quit": "Quit",
+        "lang": "Switch language (TR)", "quit": "Quit", "reports": "List reports",
+        "no_reports": "No reports yet (run a tool with --save).",
         "prompt_args": "Enter arguments (leave blank = help menu)",
         "running": "Running", "back": "Press Enter to continue",
         "bye": "See you, lion. Stay legal and responsible.",
@@ -204,15 +209,36 @@ T = {
 }
 
 
+def status_bar():
+    """Menunun ustunde canli bir hacker tarzi durum satiri."""
+    try:
+        host = socket.gethostname()
+        try:
+            lan_ip = socket.gethostbyname(host)
+        except Exception:
+            lan_ip = "0.0.0.0"
+        osname = platform.system() or "?"
+        now = datetime.now().strftime("%H:%M:%S")
+        bar = (f"  {C.D}┌─[{C.G}alper@{host}{C.D}]─[{C.B}{lan_ip}{C.D}]"
+               f"─[{C.Y}{osname}{C.D}]─[{C.W}{now}{C.D}]{C.X}")
+        print(bar)
+        print(f"  {C.D}└─[{C.G}online{C.D}]──[{C.R}izinli hedefler{C.D}]"
+              f"───────────────────────────{C.X}\n")
+    except Exception:
+        print()
+
+
 def draw_menu(lang):
     t = T[lang]
     clear()
     print(BANNER)
+    status_bar()
     print(C.R + "  [!] " + t["warn"] + C.X + "\n")
     print(C.BOLD + f"  === {t['menu_title']} ===" + C.X + "\n")
     for i, (name, desc, _) in enumerate(t["tools"], 1):
         print(f"   {C.G}[{i}]{C.X} {C.BOLD}{name:<12}{C.X} {C.D}{desc}{C.X}")
     print()
+    print(f"   {C.Y}[R]{C.X} {t['reports']}")
     print(f"   {C.Y}[L]{C.X} {t['lang']}")
     print(f"   {C.Y}[0]{C.X} {t['quit']}")
     print()
@@ -245,6 +271,24 @@ def run_tool(lang, script):
     input("\n  " + t["back"] + " ")
 
 
+def list_reports(lang):
+    t = T[lang]
+    rep = os.path.join(HERE, "raporlar")
+    clear()
+    print(BANNER)
+    print(C.BOLD + "  === RAPORLAR / REPORTS ===" + C.X + "\n")
+    if not os.path.isdir(rep) or not os.listdir(rep):
+        print(C.Y + "  [i] " + t["no_reports"] + C.X)
+    else:
+        files = sorted(os.listdir(rep), reverse=True)
+        for f in files:
+            full = os.path.join(rep, f)
+            size = os.path.getsize(full)
+            print(f"   {C.G}*{C.X} {f:<48} {C.D}{size:>7} B{C.X}")
+        print(f"\n  {C.D}Klasor: {rep}{C.X}")
+    input("\n  " + t["back"] + " ")
+
+
 def main():
     if not login_gate():
         sys.exit(0)
@@ -259,6 +303,9 @@ def main():
             break
         if choice == "l":
             lang = "en" if lang == "tr" else "tr"
+            continue
+        if choice == "r":
+            list_reports(lang)
             continue
         if choice.isdigit() and 1 <= int(choice) <= len(t["tools"]):
             run_tool(lang, t["tools"][int(choice) - 1][2])
