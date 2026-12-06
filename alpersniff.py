@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-AlperSniff - Scapy tabanli paket koklayici / trafik analizci.
-Yalnizca KENDI aginda calistir. Baskasinin trafigini izlemek suçtur.
+AlperSniff - Scapy tabanli paket koklayici / trafik analizci (hacker arayuzlu).
+Yalnizca KENDI aginda calistir. Baskasinin trafigini izlemek suctur.
 
 Kullanim:
     sudo python3 alpersniff.py -i eth0 -c 100
@@ -11,8 +11,10 @@ Kullanim:
 import argparse
 from collections import Counter
 
+from alperlib import C, boot, hacker_banner, info
+
 try:
-    from scapy.all import sniff, IP, TCP, UDP, ICMP, DNS, DNSQR
+    from scapy.all import sniff, IP, TCP, UDP, ICMP, DNSQR
 except ImportError:
     raise SystemExit("[!] Scapy gerekli:  pip install scapy\n"
                      "    Termux'ta:  pkg install root-repo && pip install scapy")
@@ -22,10 +24,13 @@ BANNER = r"""
 /_\ | |_ __  ___ _ _  / __|_ _ (_)/ _|/ _|
 / _ \| | '_ \/ -_) '_| \__ \ ' \| |  _|  _|
 /_/ \_\_| .__/\___|_|   |___/_||_|_|_| |_|   AlperSniff
-        |_|  paket koklayici & trafik analizci
+        |_|
 """
 
 stats = Counter()
+talkers = Counter()
+
+PROTO_COLOR = {"TCP": C.CYAN, "UDP": C.YELLOW, "ICMP": C.RED, "OTHER": C.GRAY}
 
 
 def handle(pkt):
@@ -39,30 +44,42 @@ def handle(pkt):
             proto = "ICMP"
         stats[proto] += 1
         src, dst = pkt[IP].src, pkt[IP].dst
-        line = f"[{proto:4}] {src:>15} -> {dst:<15}"
+        talkers[src] += 1
+        col = PROTO_COLOR.get(proto, C.GRAY)
+        line = f"{col}[{proto:4}]{C.RESET} {C.GREEN}{src:>15}{C.RESET} -> {dst:<15}"
         if pkt.haslayer(DNSQR):
             q = pkt[DNSQR].qname.decode(errors="ignore")
-            line += f"  DNS? {q}"
+            line += f"  {C.YELLOW}DNS?{C.RESET} {q}"
         print(line)
 
 
 def main():
     ap = argparse.ArgumentParser(description="AlperSniff - paket koklayici")
     ap.add_argument("-i", "--iface", help="Arayuz (orn. eth0, wlan0)")
-    ap.add_argument("-c", "--count", type=int, default=0, help="Yakalanacak paket sayisi (0=sinirsiz)")
+    ap.add_argument("-c", "--count", type=int, default=0, help="Paket sayisi (0=sinirsiz)")
     ap.add_argument("-f", "--filter", default="", help="BPF filtresi (orn. 'tcp port 80')")
     args = ap.parse_args()
 
-    print(BANNER)
-    print(f"[*] Arayuz: {args.iface or 'varsayilan'} | filtre: {args.filter or 'yok'}")
-    print("[*] Ctrl+C ile durdur.\n")
+    hacker_banner(BANNER, "paket koklayici & trafik analizci")
+    boot("AlperSniff")
+    info(f"Arayuz: {C.BOLD}{args.iface or 'varsayilan'}{C.RESET} | "
+         f"filtre: {args.filter or 'yok'}")
+    info("Ctrl+C ile durdur.\n")
     try:
-        sniff(iface=args.iface, prn=handle, count=args.count, filter=args.filter or None, store=False)
+        sniff(iface=args.iface, prn=handle, count=args.count,
+              filter=args.filter or None, store=False)
     except KeyboardInterrupt:
         pass
-    print("\n[*] Ozet:")
+
+    print(f"\n{C.BOLD}{C.BLUE}[+] Protokol ozeti:{C.RESET}")
     for proto, n in stats.most_common():
-        print(f"    {proto:5}: {n}")
+        col = PROTO_COLOR.get(proto, C.GRAY)
+        print(f"    {col}{proto:5}{C.RESET}: {n}")
+
+    if talkers:
+        print(f"\n{C.BOLD}{C.BLUE}[+] En cok konusan ilk 5 kaynak:{C.RESET}")
+        for ip, n in talkers.most_common(5):
+            print(f"    {C.GREEN}{ip:>15}{C.RESET}: {n} paket")
 
 
 if __name__ == "__main__":
